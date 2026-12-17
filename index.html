@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nasza przygoda!</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;
+ font-family:Arial,sans-serif;
+ background:#eaf3ff;color:#183b60;
+}
+.container{
+ max-width:650px;margin:auto;
+ background:white;border-radius:25px;
+ overflow:hidden;box-shadow:0 8px 25px #527ca333;
+}
+.hero{
+ background:linear-gradient(135deg,#164d83,#3286bb);
+ color:white;text-align:center;padding:30px 18px;
+}
+.hero h1{font-size:32px;margin:8px}
+.kisses{font-size:36px;letter-spacing:8px}
+.hero p{font-size:17px}
+.content{padding:22px}
+h2{color:#185488;font-size:21px}
+.note{
+ background:#fff3ce;padding:15px;
+ border-radius:15px;margin-bottom:20px;
+}
+.calendar{
+ border:2px solid #dceafa;border-radius:17px;
+ padding:14px;
+}
+.month{
+ display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:15px;
+}
+.month button{
+ background:#2878b5;color:white;border:0;
+ border-radius:10px;padding:10px 14px;
+ font-size:18px;cursor:pointer;
+}
+.month button:disabled{opacity:.3;cursor:default}
+.month-name{font-weight:bold;font-size:18px}
+.days{
+ display:grid;grid-template-columns:repeat(7,1fr);
+ gap:5px;text-align:center;
+}
+.weekday{font-size:12px;color:#71869b;padding:7px 0}
+.day{
+ border:0;border-radius:10px;min-height:40px;
+ font-size:14px;font-weight:bold;
+ background:#d8f3df;color:#17633b;
+}
+.day.available{cursor:pointer}
+.day.available:hover{background:#a9e7bc}
+.day.selected{background:#1767a5;color:white}
+.day.booked{background:#f5caca;color:#9c3333}
+.day.past{background:#eee;color:#aaa}
+.day:disabled{cursor:not-allowed}
+.legend{
+ display:flex;gap:14px;flex-wrap:wrap;
+ font-size:12px;margin-top:13px;
+}
+.legend span{display:flex;align-items:center;gap:5px}
+.dot{width:12px;height:12px;border-radius:4px;display:inline-block}
+.form-section{margin-top:24px}
+label{display:block;font-weight:bold;margin:16px 0 7px}
+input,select{
+ width:100%;padding:13px;border:2px solid #d8e6f4;
+ border-radius:12px;font-size:16px;background:white;
+}
+input:focus,select:focus{outline:2px solid #75b7e6}
+button.submit{
+ width:100%;padding:16px;margin-top:22px;
+ background:#f5bd35;color:#193e60;
+ border:0;border-radius:14px;font-weight:bold;
+ font-size:17px;cursor:pointer;
+}
+button.submit:disabled{opacity:.5;cursor:wait}
+#message{
+ display:none;padding:15px;margin-top:15px;
+ border-radius:12px;font-weight:bold;
+}
+.success{background:#d9f5df;color:#17633b}
+.error{background:#ffe0e0;color:#9c2222}
+footer{text-align:center;padding:20px;color:#52718d}
+</style>
+</head>
+<body>
+<div class="container">
+ <header class="hero">
+  <div class="kisses">💋 ⭐ 💋</div>
+  <h1> CZAS NA PRZYGODĘ!</h1>
+  <p>Malowanie ceramiki i jeszcze jedna super atrakcja!</p>
+  <div class="kisses">⚡ 🎨 ⚡</div>
+ </header>
+
+ <main class="content">
+  <div class="note">
+   <strong>🎉 Wasze zadanie:</strong><br>
+   Wybierzcie wolny dzień, wymyślcie dodatkową atrakcję
+   i zaplanujcie naszą przygodę!
+  </div>
+
+  <h2>📅 1. Wybierzcie termin</h2>
+  <div class="calendar">
+   <div class="month">
+    <button id="prev" type="button">‹</button>
+    <div class="month-name" id="monthName"></div>
+    <button id="next" type="button">›</button>
+   </div>
+   <div class="days" id="calendar"></div>
+   <div class="legend">
+    <span><i class="dot" style="background:#d8f3df"></i> Wolny termin</span>
+    <span><i class="dot" style="background:#f5caca"></i> Zajęty</span>
+    <span><i class="dot" style="background:#1767a5"></i> Wybrany</span>
+   </div>
+  </div>
+
+  <div class="form-section">
+   <h2>🎨 2. Główna atrakcja</h2>
+   <input value="Malowanie ceramiki" disabled>
+
+   <label for="extra">🎯 3. Jaką dodatkową atrakcję wybieracie?</label>
+   <input id="extra" maxlength="300"
+    placeholder="Np. kręgle, kino, sala zabaw...">
+
+   <label for="participants">👦 4. Kto bierze udział?</label>
+   <select id="participants">
+    <option value="">Wybierzcie...</option>
+    <option value="Wojtek">Wojtek</option>
+    <option value="Ryś">Ryś</option>
+    <option value="Wojtek i Ryś">Wojtek i Ryś</option>
+   </select>
+
+   <button class="submit" id="submit" type="button">
+    🚀 ZATWIERDZAMY NASZĄ PRZYGODĘ!
+   </button>
+   <div id="message"></div>
+  </div>
+ </main>
+ <footer>💋 Niech zacznie się przygoda! 💋</footer>
+</div>
+
+<script>
+const SUPABASE_URL = "https://ixbvujrnuenvrcioouzm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_tCzRnCGTP3Dg1FxC45f9aQ_4g_OvDg0";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const names = ["Styczeń","Luty","Marzec","Kwiecień","Maj","Czerwiec",
+ "Lipiec","Sierpień","Wrzesień","Październik","Listopad","Grudzień"];
+const weekdays = ["Pn","Wt","Śr","Cz","Pt","So","Nd"];
+
+const today = new Date();
+today.setHours(0,0,0,0);
+
+let month = new Date(today.getFullYear(),today.getMonth(),1);
+let selected = null;
+let booked = new Set();
+
+function dateString(y,m,d){
+ return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+}
+
+function render(){
+ const y=month.getFullYear(), m=month.getMonth();
+ document.getElementById("monthName").textContent=names[m]+" "+y;
+ document.getElementById("prev").disabled=
+  y===today.getFullYear() && m===today.getMonth();
+ document.getElementById("next").disabled=
+  y===today.getFullYear()+1 && m===today.getMonth();
+
+ const cal=document.getElementById("calendar");
+ cal.innerHTML="";
+ weekdays.forEach(w=>{
+  const el=document.createElement("div");
+  el.className="weekday";el.textContent=w;cal.appendChild(el);
+ });
+
+ let offset=(new Date(y,m,1).getDay()+6)%7;
+ for(let i=0;i<offset;i++){
+  cal.appendChild(document.createElement("div"));
+ }
+
+ const count=new Date(y,m+1,0).getDate();
+ for(let d=1;d<=count;d++){
+  const key=dateString(y,m,d);
+  const el=document.createElement("button");
+  el.type="button";el.textContent=d;el.className="day";
+  const dt=new Date(y,m,d);
+  const isPast=dt<today;
+  const isBooked=booked.has(key);
+  if(isPast)el.classList.add("past");
+  else if(isBooked)el.classList.add("booked");
+  else {
+   el.classList.add("available");
+   if(selected===key)el.classList.add("selected");
+   el.addEventListener("click",()=>{
+    selected=key;render();
+   });
+  }
+  if(isPast||isBooked)el.disabled=true;
+  cal.appendChild(el);
+ }
+}
+
+async function loadDates(){
+ const {data,error}=await db.from("booked_dates").select("booking_date");
+ if(error){
+  showMessage("Nie udało się pobrać terminów. Odśwież stronę.","error");
+  return;
+ }
+ booked=new Set((data||[]).map(x=>x.booking_date));
+ render();
+}
+
+document.getElementById("prev").onclick=()=>{
+ if(month.getFullYear()===today.getFullYear() &&
+ month.getMonth()===today.getMonth())return;
+ month.setMonth(month.getMonth()-1);render();
+};
+document.getElementById("next").onclick=()=>{
+ if(month.getFullYear()===today.getFullYear()+1 &&
+ month.getMonth()===today.getMonth())return;
+ month.setMonth(month.getMonth()+1);render();
+};
+
+function showMessage(text,type){
+ const el=document.getElementById("message");
+ el.textContent=text;el.className=type;el.style.display="block";
+}
+
+document.getElementById("submit").onclick=async()=>{
+ const extra=document.getElementById("extra").value.trim();
+ const participants=document.getElementById("participants").value;
+ const button=document.getElementById("submit");
+
+ if(!selected)return showMessage("Najpierw wybierzcie wolny termin! 📅","error");
+ if(!extra || extra.length<2)return showMessage("Wpiszcie dodatkową atrakcję! 🎯","error");
+ if(!participants)return showMessage("Wybierzcie, kto bierze udział! 👦","error");
+ if(booked.has(selected))return showMessage("Ten termin jest już zajęty! Wybierzcie inny.","error");
+
+ button.disabled=true;
+ button.textContent="Zapisywanie...";
+
+ const {error}=await db.from("bookings").insert({
+  booking_date:selected,
+  extra_attraction:extra,
+  participants:participants
+ });
+
+ button.disabled=false;
+ button.textContent="🚀 ZATWIERDZAMY NASZĄ PRZYGODĘ!";
+
+ if(error){
+  if(error.code==="23505"){
+   await loadDates();
+   showMessage("Ktoś właśnie zarezerwował ten termin. Wybierzcie inny!","error");
+  }else{
+   showMessage("Nie udało się zapisać rezerwacji. Spróbujcie ponownie.","error");
+  }
+  return;
+ }
+
+ booked.add(selected);
+ render();
+ showMessage("SUPER! 🎉 Termin zarezerwowany! Nie możemy się doczekać!","success");
+ selected=null;
+ document.getElementById("extra").value="";
+ document.getElementById("participants").value="";
+};
+
+render();
+loadDates();
+</script>
+</body>
+</html>
