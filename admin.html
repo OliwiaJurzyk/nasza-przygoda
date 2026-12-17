@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel administratora – MISJA SPECJALNA</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5efe5;
+      color: #29251f;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    h1 { text-align: center; }
+    section {
+      background: white;
+      padding: 22px;
+      border-radius: 14px;
+      margin: 18px 0;
+    }
+    input, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      font-size: 16px;
+    }
+    button {
+      background: #29251f;
+      color: white;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .danger { background: #9c3434; }
+    #panel { display: none; }
+    #message { white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>🔐 MISJA SPECJALNA</h1>
+  <p style="text-align:center">Panel administratora</p>
+
+  <section id="login">
+    <h2>Logowanie</h2>
+    <input id="email" type="email" placeholder="Adres e-mail">
+    <input id="password" type="password" placeholder="Hasło">
+    <button id="loginButton">Zaloguj się</button>
+  </section>
+
+  <section id="panel">
+    <h2>Zarządzanie terminami</h2>
+    <p>Wybierz datę, którą chcesz zablokować.</p>
+    <input id="date" type="date">
+    <button id="blockButton">Zablokuj termin</button>
+    <h3>Zablokowane terminy</h3>
+    <div id="dates">Ładowanie...</div>
+    <button id="logoutButton" class="danger">Wyloguj się</button>
+  </section>
+
+  <p id="message"></p>
+
+  <script>
+    const SUPABASE_URL = "https://ixbvujrnuenvrcioouzm.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_tCzRnCGTP3Dg1FxC45f9aQ_4g_OvDg0";
+
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const login = document.getElementById("login");
+    const panel = document.getElementById("panel");
+    const message = document.getElementById("message");
+    const dates = document.getElementById("dates");
+
+    function showMessage(text) {
+      message.textContent = text;
+    }
+
+    async function loadDates() {
+      const { data, error } = await db
+        .from("blocked_dates")
+        .select("booking_date")
+        .order("booking_date");
+
+      if (error) {
+        showMessage("Nie udało się pobrać terminów: " + error.message);
+        return;
+      }
+
+      dates.replaceChildren();
+
+      if (!data.length) {
+        dates.textContent = "Brak zablokowanych terminów.";
+        return;
+      }
+
+      data.forEach(item => {
+        const row = document.createElement("p");
+        const label = document.createElement("span");
+        label.textContent = item.booking_date + " ";
+
+        const button = document.createElement("button");
+        button.textContent = "Odblokuj";
+        button.className = "danger";
+        button.addEventListener("click", async () => {
+          const { error } = await db
+            .from("blocked_dates")
+            .delete()
+            .eq("booking_date", item.booking_date);
+
+          if (error) {
+            showMessage("Błąd: " + error.message);
+          } else {
+            showMessage("Termin odblokowany.");
+            loadDates();
+          }
+        });
+
+        row.append(label, button);
+        dates.appendChild(row);
+      });
+    }
+
+    async function showPanel() {
+      login.style.display = "none";
+      panel.style.display = "block";
+      showMessage("");
+      await loadDates();
+    }
+
+    document.getElementById("loginButton").onclick = async () => {
+      const { error } = await db.auth.signInWithPassword({
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value
+      });
+
+      if (error) {
+        showMessage("Logowanie nieudane: " + error.message);
+      } else {
+        const { data } = await db.rpc("is_admin");
+        if (!data) {
+          await db.auth.signOut();
+          showMessage("To konto nie ma uprawnień administratora.");
+          return;
+        }
+        await showPanel();
+      }
+    };
+
+    document.getElementById("blockButton").onclick = async () => {
+      const date = document.getElementById("date").value;
+
+      if (!date) {
+        showMessage("Najpierw wybierz datę.");
+        return;
+      }
+
+      const { error } = await db
+        .from("blocked_dates")
+        .insert({ booking_date: date });
+
+      if (error) {
+        showMessage("Nie udało się zablokować daty: " + error.message);
+      } else {
+        showMessage("Termin zablokowany!");
+        await loadDates();
+      }
+    };
+
+    document.getElementById("logoutButton").onclick = async () => {
+      await db.auth.signOut();
+      panel.style.display = "none";
+      login.style.display = "block";
+      showMessage("Wylogowano.");
+    };
+
+    db.auth.getSession().then(async ({ data }) => {
+      if (data.session) {
+        const { data: isAdmin } = await db.rpc("is_admin");
+        if (isAdmin) await showPanel();
+        else await db.auth.signOut();
+      }
+    });
+  </script>
+</body>
+</html>
