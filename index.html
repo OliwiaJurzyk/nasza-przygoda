@@ -1,282 +1,200 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pl">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nasza przygoda!</title>
+<title>Misja specjalna – nasza przygoda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root{--navy:#08265e;--blue:#0878df;--cyan:#32d8ff;--yellow:#ffd52e;--green:#57e52c;--orange:#ff7418;--purple:#8739df;--ink:#071b39}
 *{box-sizing:border-box}
-body{
- margin:0;padding:20px;
- font-family:Arial,sans-serif;
- background:#eaf3ff;color:#183b60;
-}
-.container{
- max-width:650px;margin:auto;
- background:white;border-radius:25px;
- overflow:hidden;box-shadow:0 8px 25px #527ca333;
-}
-.hero{
- background:linear-gradient(135deg,#164d83,#3286bb);
- color:white;text-align:center;padding:30px 18px;
-}
-.hero h1{font-size:32px;margin:8px}
-.kisses{font-size:36px;letter-spacing:8px}
-.hero p{font-size:17px}
-.content{padding:22px}
-h2{color:#185488;font-size:21px}
-.note{
- background:#fff3ce;padding:15px;
- border-radius:15px;margin-bottom:20px;
-}
-.calendar{
- border:2px solid #dceafa;border-radius:17px;
- padding:14px;
-}
-.month{
- display:flex;justify-content:space-between;
- align-items:center;margin-bottom:15px;
-}
-.month button{
- background:#2878b5;color:white;border:0;
- border-radius:10px;padding:10px 14px;
- font-size:18px;cursor:pointer;
-}
-.month button:disabled{opacity:.3;cursor:default}
-.month-name{font-weight:bold;font-size:18px}
-.days{
- display:grid;grid-template-columns:repeat(7,1fr);
- gap:5px;text-align:center;
-}
-.weekday{font-size:12px;color:#71869b;padding:7px 0}
-.day{
- border:0;border-radius:10px;min-height:40px;
- font-size:14px;font-weight:bold;
- background:#d8f3df;color:#17633b;
-}
-.day.available{cursor:pointer}
-.day.available:hover{background:#a9e7bc}
-.day.selected{background:#1767a5;color:white}
-.day.booked{background:#f5caca;color:#9c3333}
-.day.past{background:#eee;color:#aaa}
-.day:disabled{cursor:not-allowed}
-.legend{
- display:flex;gap:14px;flex-wrap:wrap;
- font-size:12px;margin-top:13px;
-}
-.legend span{display:flex;align-items:center;gap:5px}
-.dot{width:12px;height:12px;border-radius:4px;display:inline-block}
-.form-section{margin-top:24px}
-label{display:block;font-weight:bold;margin:16px 0 7px}
-input,select{
- width:100%;padding:13px;border:2px solid #d8e6f4;
- border-radius:12px;font-size:16px;background:white;
-}
-input:focus,select:focus{outline:2px solid #75b7e6}
-button.submit{
- width:100%;padding:16px;margin-top:22px;
- background:#f5bd35;color:#193e60;
- border:0;border-radius:14px;font-weight:bold;
- font-size:17px;cursor:pointer;
-}
-button.submit:disabled{opacity:.5;cursor:wait}
-#message{
- display:none;padding:15px;margin-top:15px;
- border-radius:12px;font-weight:bold;
-}
-.success{background:#d9f5df;color:#17633b}
-.error{background:#ffe0e0;color:#9c2222}
-footer{text-align:center;padding:20px;color:#52718d}
+body{margin:0;color:var(--ink);font-family:Nunito,system-ui,sans-serif;background-color:#0876d5;background-image:radial-gradient(circle at 15% 15%,#56dfff 0 2px,transparent 3px),radial-gradient(circle at 80% 30%,#fff 0 2px,transparent 3px),linear-gradient(135deg,#0861c6,#24c7f5 48%,#0871c9);background-size:35px 35px,49px 49px,cover;min-height:100vh;padding:22px 14px 40px}
+.page{max-width:1120px;margin:auto}
+.hero{position:relative;text-align:center;padding:24px 18px 22px;margin:12px auto 18px;max-width:850px;background:linear-gradient(180deg,#0d397e,#08255a);border:6px solid #06183b;box-shadow:0 8px 0 #04142f, inset 0 0 0 4px #258ee9;clip-path:polygon(3% 0,97% 0,100% 10%,100% 90%,97% 100%,3% 100%,0 90%,0 10%)}
+.hero h1{font-family:"Press Start 2P",monospace;font-size:clamp(22px,5vw,46px);line-height:1.55;color:#ffd42e;text-shadow:4px 4px 0 #a74400,7px 7px 0 #061638;margin:0}
+.hero h1 span{display:block;color:#fff;font-size:.68em;text-shadow:3px 3px 0 #17417e}
+.hero .tagline{font-size:clamp(15px,2.4vw,21px);font-weight:900;color:#fff;margin:12px 0 0}
+.pixel-stars{position:absolute;color:#ffdc2f;font-size:30px;text-shadow:3px 3px #a84c00}
+.s1{left:4%;top:10px}.s2{right:4%;top:12px}
+.mission{max-width:920px;margin:0 auto 22px;padding:15px 20px;background:#fff0a8;border:5px solid #8a4b09;box-shadow:0 6px 0 #542b06;border-radius:16px;text-align:center;font-size:17px;font-weight:900}
+.mission strong{display:block;font-family:"Press Start 2P",monospace;font-size:clamp(13px,2vw,17px);margin-bottom:9px;color:#693300}
+.layout{display:grid;grid-template-columns:minmax(300px,1.05fr) minmax(300px,.95fr);gap:20px;align-items:start}
+.panel{border:5px solid #08265e;border-radius:19px;overflow:hidden;box-shadow:0 7px 0 #041a43,0 12px 22px #003d8270;background:#e8f5ff}
+.panel-title{padding:15px 17px;background:linear-gradient(#126dd0,#08428f);color:#fff;font-family:"Press Start 2P",monospace;font-size:clamp(12px,1.8vw,16px);line-height:1.55;display:flex;align-items:center;gap:12px}
+.panel-body{padding:15px}
+.monthbar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#08265e;color:white;border:3px solid #03183e;border-radius:12px;padding:8px;margin-bottom:12px}
+.monthbar strong{font-family:"Press Start 2P",monospace;font-size:clamp(11px,1.7vw,15px);text-align:center}
+.arrow{border:3px solid #9a5700;background:var(--yellow);color:#171717;border-radius:8px;font-size:23px;font-weight:1000;width:46px;height:40px;cursor:pointer;box-shadow:0 3px 0 #784000}
+.arrow:disabled{opacity:.35;cursor:not-allowed}
+.weekdays,.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.weekdays div{text-align:center;color:#07356c;font-weight:1000;padding:5px 0}
+.day{min-height:54px;border:2px solid #55b86a;border-radius:9px;background:#baf7b9;color:#092b21;font-size:18px;font-weight:1000;cursor:pointer;box-shadow:inset 0 -3px #76d879}
+.day:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.04)}
+.day.outside{background:#d9e3ed;border-color:#a9b9c9;color:#718096;cursor:default;box-shadow:none}
+.day.booked{background:#ffc1c1;border-color:#ef4545;color:#8b2525;cursor:not-allowed;box-shadow:none}
+.day.past{background:#d9e3ed;border-color:#b4c1ce;color:#8896a5;cursor:not-allowed;box-shadow:none}
+.day.selected{background:#1456e8;border-color:#062f9c;color:#fff;box-shadow:inset 0 -3px #082a88}
+.legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;padding:14px 4px 2px;font-size:13px;font-weight:900}
+.key{display:inline-block;width:15px;height:15px;border:2px solid;border-radius:4px;vertical-align:-3px;margin-right:4px}.free{background:#baf7b9;border-color:#38bd55}.busy{background:#ffc1c1;border-color:#ef4545}.chosen{background:#1456e8;border-color:#062f9c}
+.formcol{display:grid;gap:14px}
+.step{border:4px solid #08265e;border-radius:17px;overflow:hidden;background:#fff;box-shadow:0 5px 0 #06245c}
+.step h2{margin:0;padding:13px 15px;color:white;font-family:"Press Start 2P",monospace;font-size:clamp(11px,1.7vw,15px);line-height:1.55}
+.purple h2{background:linear-gradient(90deg,#a33cf0,#5d1db7)}.orange h2{background:linear-gradient(90deg,#ff8a00,#e94c00)}.green h2{background:linear-gradient(90deg,#30bd13,#087e17)}
+.step-content{padding:12px 14px}
+.fixed-field,.field{width:100%;border:3px solid #a9bfd5;border-radius:12px;padding:12px 14px;background:#f2f8ff;color:#203e61;font:800 16px Nunito, sans-serif}
+.fixed-field{background:#e5edf6;color:#536b86}
+.field:focus{outline:4px solid #6bdcff;border-color:#1681d5}
+select.field{cursor:pointer}
+.hint{font-size:13px;font-weight:800;color:#526b85;margin:8px 2px 0}
+.submit{width:100%;border:5px solid #064b12;border-radius:16px;padding:17px 12px;background:linear-gradient(#79ff22,#27bd08);color:#fff;font-family:"Press Start 2P",monospace;font-size:clamp(13px,2vw,18px);line-height:1.7;text-shadow:3px 3px #164c05,-1px -1px #164c05,1px -1px #164c05;box-shadow:0 7px 0 #063b0e, inset 0 0 0 3px #baff76;cursor:pointer}
+.submit:hover{filter:brightness(1.06);transform:translateY(-2px)}.submit:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.status{display:none;padding:13px;border-radius:10px;font-weight:900;text-align:center}.status.show{display:block}.status.ok{background:#d9ffd6;color:#145c16;border:2px solid #4bbd43}.status.err{background:#ffe0e0;color:#8b1e1e;border:2px solid #e65b5b}
+.footer{text-align:center;color:#fff;font-family:"Press Start 2P",monospace;font-size:10px;line-height:2;margin:25px auto 0;text-shadow:2px 2px #06356e}
+@media(max-width:760px){body{padding:12px 10px 30px}.layout{grid-template-columns:1fr}.hero{margin-top:5px}.day{min-height:44px;font-size:16px}.mission{font-size:15px}}
+@media(max-width:360px){.day{min-height:39px;font-size:14px}.panel-body{padding:10px}.weekdays{font-size:13px}}
 </style>
 </head>
 <body>
-<div class="container">
- <header class="hero">
-  <div class="kisses">💋 ⭐ 💋</div>
-  <h1> CZAS NA PRZYGODĘ!</h1>
-  <p>Malowanie ceramiki i jeszcze jedna super atrakcja!</p>
-  <div class="kisses">⚡ 🎨 ⚡</div>
- </header>
+<main class="page">
+  <header class="hero">
+    <span class="pixel-stars s1">★</span><span class="pixel-stars s2">★</span>
+    <h1><span>CZAS NA</span> NASZĄ PRZYGODĘ!</h1>
+    <p class="tagline">Wybierzcie termin. Zaplanujcie misję. Ruszamy!</p>
+  </header>
+  <section class="mission"><strong>🏆 WASZE ZADANIE</strong>Wybierzcie wolny dzień, wymyślcie dodatkową atrakcję i zaplanujcie naszą przygodę!</section>
 
- <main class="content">
-  <div class="note">
-   <strong>🎉 Wasze zadanie:</strong><br>
-   Wybierzcie wolny dzień, wymyślcie dodatkową atrakcję
-   i zaplanujcie naszą przygodę!
+  <div class="layout">
+    <section class="panel">
+      <div class="panel-title">🗓️ 1. WYBIERZCIE TERMIN</div>
+      <div class="panel-body">
+        <div class="monthbar">
+          <button class="arrow" id="prev" aria-label="Poprzedni miesiąc">‹</button>
+          <strong id="monthLabel">Miesiąc</strong>
+          <button class="arrow" id="next" aria-label="Następny miesiąc">›</button>
+        </div>
+        <div class="weekdays"><div>Pn</div><div>Wt</div><div>Śr</div><div>Cz</div><div>Pt</div><div>So</div><div>Nd</div></div>
+        <div class="calendar" id="calendar"></div>
+        <div class="legend">
+          <span><i class="key free"></i> Wolny termin</span>
+          <span><i class="key busy"></i> Zajęty</span>
+          <span><i class="key chosen"></i> Wybrany</span>
+        </div>
+        <p class="hint" id="dateHint">Najpierw wybierzcie wolny dzień w kalendarzu.</p>
+      </div>
+    </section>
+
+    <section class="formcol">
+      <div class="step purple">
+        <h2>🎨 2. GŁÓWNA ATRAKCJA</h2>
+        <div class="step-content"><div class="fixed-field">🖌️ Malowanie ceramiki</div></div>
+      </div>
+      <div class="step orange">
+        <h2>🎯 3. JAKĄ DODATKOWĄ ATRAKCJĘ WYBIERACIE?</h2>
+        <div class="step-content">
+          <input class="field" id="extra" maxlength="300" placeholder="Np. kręgle, kino, park trampolin..." required>
+          <p class="hint">Wpiszcie własny pomysł na drugą atrakcję.</p>
+        </div>
+      </div>
+      <div class="step green">
+        <h2>👬 4. KTO BIERZE UDZIAŁ?</h2>
+        <div class="step-content">
+          <select class="field" id="participants" required>
+            <option value="">Wybierzcie...</option>
+            <option value="Wojtek">Wojtek</option>
+            <option value="Ryś">Ryś</option>
+            <option value="Wojtek i Ryś">Wojtek i Ryś</option>
+          </select>
+        </div>
+      </div>
+      <button class="submit" id="submit">🚀 ZATWIERDZAMY<br>NASZĄ PRZYGODĘ!</button>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </section>
   </div>
-
-  <h2>📅 1. Wybierzcie termin</h2>
-  <div class="calendar">
-   <div class="month">
-    <button id="prev" type="button">‹</button>
-    <div class="month-name" id="monthName"></div>
-    <button id="next" type="button">›</button>
-   </div>
-   <div class="days" id="calendar"></div>
-   <div class="legend">
-    <span><i class="dot" style="background:#d8f3df"></i> Wolny termin</span>
-    <span><i class="dot" style="background:#f5caca"></i> Zajęty</span>
-    <span><i class="dot" style="background:#1767a5"></i> Wybrany</span>
-   </div>
-  </div>
-
-  <div class="form-section">
-   <h2>🎨 2. Główna atrakcja</h2>
-   <input value="Malowanie ceramiki" disabled>
-
-   <label for="extra">🎯 3. Jaką dodatkową atrakcję wybieracie?</label>
-   <input id="extra" maxlength="300"
-    placeholder="Np. kręgle, kino, sala zabaw...">
-
-   <label for="participants">👦 4. Kto bierze udział?</label>
-   <select id="participants">
-    <option value="">Wybierzcie...</option>
-    <option value="Wojtek">Wojtek</option>
-    <option value="Ryś">Ryś</option>
-    <option value="Wojtek i Ryś">Wojtek i Ryś</option>
-   </select>
-
-   <button class="submit" id="submit" type="button">
-    🚀 ZATWIERDZAMY NASZĄ PRZYGODĘ!
-   </button>
-   <div id="message"></div>
-  </div>
- </main>
- <footer>💋 Niech zacznie się przygoda! 💋</footer>
-</div>
-
+  <div class="footer">★ MISJA: WSPÓLNA PRZYGODA ★</div>
+</main>
 <script>
 const SUPABASE_URL = "https://ixbvujrnuenvrcioouzm.supabase.co";
-const SUPABASE_KEY = "sb_publishable_tCzRnCGTP3Dg1FxC45f9aQ_4g_OvDg0";
-
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-const names = ["Styczeń","Luty","Marzec","Kwiecień","Maj","Czerwiec",
- "Lipiec","Sierpień","Wrzesień","Październik","Listopad","Grudzień"];
-const weekdays = ["Pn","Wt","Śr","Cz","Pt","So","Nd"];
+const SUPABASE_ANON_KEY = "sb_publishable_tCzRnCGTP3Dg1FxC45f9aQ_4g_OvDg0";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const today = new Date();
 today.setHours(0,0,0,0);
+const firstMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+const lastMonth = new Date(today.getFullYear()+1, today.getMonth(), 1);
+let shownMonth = new Date(firstMonth);
+let selectedDate = "";
+let bookedDates = new Set();
 
-let month = new Date(today.getFullYear(),today.getMonth(),1);
-let selected = null;
-let booked = new Set();
+const monthNames = ["Styczeń","Luty","Marzec","Kwiecień","Maj","Czerwiec","Lipiec","Sierpień","Wrzesień","Październik","Listopad","Grudzień"];
+const pad = n => String(n).padStart(2,"0");
+const dateKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const sameDay = (a,b) => dateKey(a) === dateKey(b);
 
-function dateString(y,m,d){
- return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+function showStatus(message, kind){
+  const el=document.getElementById("status");
+  el.textContent=message; el.className=`status show ${kind}`;
 }
-
-function render(){
- const y=month.getFullYear(), m=month.getMonth();
- document.getElementById("monthName").textContent=names[m]+" "+y;
- document.getElementById("prev").disabled=
-  y===today.getFullYear() && m===today.getMonth();
- document.getElementById("next").disabled=
-  y===today.getFullYear()+1 && m===today.getMonth();
-
- const cal=document.getElementById("calendar");
- cal.innerHTML="";
- weekdays.forEach(w=>{
-  const el=document.createElement("div");
-  el.className="weekday";el.textContent=w;cal.appendChild(el);
- });
-
- let offset=(new Date(y,m,1).getDay()+6)%7;
- for(let i=0;i<offset;i++){
-  cal.appendChild(document.createElement("div"));
- }
-
- const count=new Date(y,m+1,0).getDate();
- for(let d=1;d<=count;d++){
-  const key=dateString(y,m,d);
-  const el=document.createElement("button");
-  el.type="button";el.textContent=d;el.className="day";
-  const dt=new Date(y,m,d);
-  const isPast=dt<today;
-  const isBooked=booked.has(key);
-  if(isPast)el.classList.add("past");
-  else if(isBooked)el.classList.add("booked");
-  else {
-   el.classList.add("available");
-   if(selected===key)el.classList.add("selected");
-   el.addEventListener("click",()=>{
-    selected=key;render();
-   });
+function renderCalendar(){
+  const y=shownMonth.getFullYear(), m=shownMonth.getMonth();
+  document.getElementById("monthLabel").textContent=`${monthNames[m]} ${y}`;
+  document.getElementById("prev").disabled=shownMonth<=firstMonth;
+  document.getElementById("next").disabled=shownMonth>=lastMonth;
+  const cal=document.getElementById("calendar"); cal.innerHTML="";
+  const first=new Date(y,m,1);
+  const offset=(first.getDay()+6)%7;
+  const daysInMonth=new Date(y,m+1,0).getDate();
+  const total=Math.ceil((offset+daysInMonth)/7)*7;
+  for(let i=0;i<total;i++){
+    const dayNum=i-offset+1;
+    const d=new Date(y,m,dayNum);
+    const btn=document.createElement("button");
+    btn.type="button"; btn.className="day"; btn.textContent=d.getDate();
+    const inMonth=d.getMonth()===m;
+    const key=dateKey(d);
+    if(!inMonth){btn.classList.add("outside");btn.disabled=true}
+    else if(d<today){btn.classList.add("past");btn.disabled=true}
+    else if(bookedDates.has(key)){btn.classList.add("booked");btn.disabled=true;btn.title="Ten termin jest już zajęty"}
+    else{
+      if(key===selectedDate)btn.classList.add("selected");
+      btn.addEventListener("click",()=>{selectedDate=key;document.getElementById("dateHint").textContent=`Wybrany termin: ${d.toLocaleDateString("pl-PL",{day:"numeric",month:"long",year:"numeric"})}`;renderCalendar()});
+      btn.setAttribute("aria-label",d.toLocaleDateString("pl-PL"));
+    }
+    cal.appendChild(btn);
   }
-  if(isPast||isBooked)el.disabled=true;
-  cal.appendChild(el);
- }
 }
+document.getElementById("prev").addEventListener("click",()=>{shownMonth=new Date(shownMonth.getFullYear(),shownMonth.getMonth()-1,1);renderCalendar()});
+document.getElementById("next").addEventListener("click",()=>{shownMonth=new Date(shownMonth.getFullYear(),shownMonth.getMonth()+1,1);renderCalendar()});
 
 async function loadDates(){
- const {data,error}=await db.from("booked_dates").select("booking_date");
- if(error){
-  showMessage("Nie udało się pobrać terminów. Odśwież stronę.","error");
-  return;
- }
- booked=new Set((data||[]).map(x=>x.booking_date));
- render();
+  const {data,error}=await db.from("booked_dates").select("booking_date");
+  if(error){showStatus("Nie udało się pobrać zajętych terminów. Odświeżcie stronę za chwilę.","err");return}
+  bookedDates=new Set((data||[]).map(row=>row.booking_date));
+  renderCalendar();
 }
 
-document.getElementById("prev").onclick=()=>{
- if(month.getFullYear()===today.getFullYear() &&
- month.getMonth()===today.getMonth())return;
- month.setMonth(month.getMonth()-1);render();
-};
-document.getElementById("next").onclick=()=>{
- if(month.getFullYear()===today.getFullYear()+1 &&
- month.getMonth()===today.getMonth())return;
- month.setMonth(month.getMonth()+1);render();
-};
-
-function showMessage(text,type){
- const el=document.getElementById("message");
- el.textContent=text;el.className=type;el.style.display="block";
-}
-
-document.getElementById("submit").onclick=async()=>{
- const extra=document.getElementById("extra").value.trim();
- const participants=document.getElementById("participants").value;
- const button=document.getElementById("submit");
-
- if(!selected)return showMessage("Najpierw wybierzcie wolny termin! 📅","error");
- if(!extra || extra.length<2)return showMessage("Wpiszcie dodatkową atrakcję! 🎯","error");
- if(!participants)return showMessage("Wybierzcie, kto bierze udział! 👦","error");
- if(booked.has(selected))return showMessage("Ten termin jest już zajęty! Wybierzcie inny.","error");
-
- button.disabled=true;
- button.textContent="Zapisywanie...";
-
- const {error}=await db.from("bookings").insert({
-  booking_date:selected,
-  extra_attraction:extra,
-  participants:participants
- });
-
- button.disabled=false;
- button.textContent="🚀 ZATWIERDZAMY NASZĄ PRZYGODĘ!";
-
- if(error){
-  if(error.code==="23505"){
-   await loadDates();
-   showMessage("Ktoś właśnie zarezerwował ten termin. Wybierzcie inny!","error");
-  }else{
-   showMessage("Nie udało się zapisać rezerwacji. Spróbujcie ponownie.","error");
+document.getElementById("submit").addEventListener("click",async()=>{
+  const extra=document.getElementById("extra").value.trim();
+  const participants=document.getElementById("participants").value;
+  if(!selectedDate){showStatus("Najpierw wybierzcie wolny termin w kalendarzu.","err");return}
+  if(extra.length<2){showStatus("Wpiszcie, jaką dodatkową atrakcję wybieracie.","err");document.getElementById("extra").focus();return}
+  if(!participants){showStatus("Wybierzcie, kto bierze udział.","err");document.getElementById("participants").focus();return}
+  const btn=document.getElementById("submit");btn.disabled=true;btn.textContent="🚀 ZAPISUJĘ MISJĘ...";
+  const {error}=await db.from("bookings").insert([{booking_date:selectedDate,extra_attraction:extra,participants}]);
+  btn.disabled=false;btn.innerHTML="🚀 ZATWIERDZAMY<br>NASZĄ PRZYGODĘ!";
+  if(error){
+    if(error.code==="23505"){bookedDates.add(selectedDate);selectedDate="";renderCalendar();showStatus("Ktoś właśnie zarezerwował ten dzień. Wybierzcie inny termin!","err")}
+    else showStatus("Nie udało się zapisać rezerwacji. Spróbujcie ponownie.","err");
+    return;
   }
-  return;
- }
-
- booked.add(selected);
- render();
- showMessage("SUPER! 🎉 Termin zarezerwowany! Nie możemy się doczekać!","success");
- selected=null;
- document.getElementById("extra").value="";
- document.getElementById("participants").value="";
-};
-
-render();
+  bookedDates.add(selectedDate);selectedDate="";renderCalendar();
+  document.getElementById("extra").value="";document.getElementById("participants").value="";
+  document.getElementById("dateHint").textContent="Wybierzcie kolejny wolny dzień.";
+  showStatus("MISJA ZAPISANA! Termin jest już zajęty. Do zobaczenia! 🎉","ok");
+});
+renderCalendar();
 loadDates();
 </script>
 </body>
